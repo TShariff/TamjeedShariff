@@ -1,8 +1,12 @@
 # 👨‍🎓 Education
-`2021-2025` [York University](https://www.yorku.ca/)
-- **Extension program** in Computer Science
-- Courses: Advanced Object Oriented Programming, Introduction to Database Systems, Software Tools, Fundamentals of Data Structures, Computer Organization, Discrete Mathematics, Design and Analysis of Algorithms
-- GPA: 3.5/4.0
+`2021-Present` [York University](https://www.yorku.ca/), Lassonde School of Engineering
+- **Honours BSc in Computer Science** (expected Dec 2027)
+- Courses: Data Structures, Design and Analysis of Algorithms, Advanced Object Oriented Programming, Database Systems, Software Tools, Marketing Communications, Branding
+- Varsity Rugby, York University
+- Finance Officer, York University Steel Bridge (YUSB)
+- Events Chair, Lassonde Engineering Society
+- Group Leader and ML Technical Lead, AWS Student Builder Group at York University
+- Research writing
 
 
 `2017-2021` [Thistletown CI](https://schoolweb.tdsb.on.ca/thistletownci)

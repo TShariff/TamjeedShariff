@@ -1,0 +1,7 @@
+{
+  "title": "Terrain: NASA LRO LOLA lunar south-pole elevation and hillshade (5 m/pixel), 5.1 km crop",
+  "source": "Data from the NASA Planetary Data System / LOLA Science Team. Elevation is the real LDEM 87S map, unmodified. The shading is rendered here with the sun 10 degrees above the horizon.",
+  "hillshade": "hillshade.png",
+  "rover": [700, 1200],
+  "waypoints": [[2000, 1700], [1500, 2300], [1400, 1300]]
+}
