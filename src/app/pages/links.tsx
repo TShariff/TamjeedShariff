@@ -1,10 +1,4 @@
-import {
-  FaMedium,
-  FaBlog,
-  FaGithub,
-  FaLinkedin,
-  FaEnvelope,
-} from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 
 export const links = [
   {
@@ -25,5 +19,4 @@ export const links = [
     href: "mailto:t.tamjeed.shariff@gmail.com",
     icon: <FaEnvelope />,
   },
-
 ];

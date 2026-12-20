@@ -1,188 +1,176 @@
-import { Button, Box, Paper } from "@mui/material";
-import React from "react";
-import { VscMarkdown, VscChromeClose } from "react-icons/vsc";
-import { useNavigate } from "react-router-dom";
-import { useTheme } from "@mui/material/styles";
-import { Container } from "@mui/system";
+import { Box } from "@mui/material";
+import { VscChromeClose, VscClose, VscSplitHorizontal } from "react-icons/vsc";
+import PageIcon from "../components/PageIcon";
+import { useUI } from "../context/UIContext";
+import { Page } from "../pages/pages";
+
+export interface DragTab {
+  groupId: number;
+  index: number;
+}
 
 interface Props {
-  pages: {
-    index: number;
-    name: string;
-    route: string;
-  }[];
-  selectedIndex: number;
-  setSelectedIndex: React.Dispatch<React.SetStateAction<number>>;
-  currentComponent: string;
-  setCurrentComponent: React.Dispatch<React.SetStateAction<string>>;
-  visiblePageIndexs: number[];
-  setVisiblePageIndexs: React.Dispatch<React.SetStateAction<number[]>>;
+  groupId: number;
+  pages: Page[];
+  active: number;
+  focused: boolean;
+  groupCount: number;
+  dragTab: DragTab | null;
+  onActivate: (index: number) => void;
+  onClose: (index: number) => void;
+  onFocus: () => void;
+  onDragTab: (d: DragTab | null) => void;
+  onDropTab: (before: number | null) => void;
+  onSplit: () => void;
+  onCloseGroup: () => void;
 }
 
 export default function AppButtons({
+  groupId,
   pages,
-  selectedIndex,
-  setSelectedIndex,
-  currentComponent,
-  setCurrentComponent,
-  visiblePageIndexs,
-  setVisiblePageIndexs,
+  active,
+  focused,
+  groupCount,
+  dragTab,
+  onActivate,
+  onClose,
+  onFocus,
+  onDragTab,
+  onDropTab,
+  onSplit,
+  onCloseGroup,
 }: Props) {
-  const navigate = useNavigate();
-  const theme = useTheme();
-  // const [selectedIndex, setSelectedIndex] = useState(-1);
-  function renderButtonBgColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex === index ? "#1e1e1e" : "#2d2d2d";
-    } else {
-      return selectedIndex === index ? "#ffffff" : "#ececec";
-    }
-  }
+  const { vs, isMobile } = useUI();
 
-  function renderButtonColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex === index ? "white" : "#817d7a";
-    } else {
-      return selectedIndex === index ? "#524a5f" : "#716f74";
-    }
-  }
-
-  function renderCloseButtonBgColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex === index ? "#1e1e1e" : "#2d2d2d";
-    } else {
-      return selectedIndex === index ? "#ffffff" : "#ececec";
-    }
-  }
-
-  function renderCloseButtonColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex === index ? "#white" : "#2d2d2d";
-    } else {
-      return selectedIndex === index ? "#72736d" : "#ececec";
-    }
-  }
-
-  function renderCloseButtonHoverBgColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex === index ? "#333c43" : "#333c43";
-    } else {
-      return selectedIndex === index ? "#e6e4e5" : "#dadada";
-    }
-  }
-
-  function renderCloseButtonHoverColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex !== index ? "#817d7a" : "#white";
-    } else {
-      return selectedIndex === index ? "#44434b" : "#92938e";
-    }
-  }
-
-  function renderPageButton(index: number, name: string, route: string) {
-    return (
-      <Box
-        key={index}
-        sx={{
-          display: "inline-block",
-          borderRight: 1,
-          borderColor: theme.palette.mode === "dark" ? "#252525" : "#f3f3f3",
-        }}
-      >
-        <Button
-          key={index}
-          disableRipple
-          disableElevation
-          disableFocusRipple
-          onClick={() => {
-            setSelectedIndex(index);
-            setCurrentComponent("button");
-            navigate(route);
-          }}
-          sx={{
-            borderRadius: 0,
-            px: 2,
-            textTransform: "none",
-            backgroundColor: renderButtonBgColor(index),
-            color: renderButtonColor(index),
-            "&.MuiButtonBase-root:hover": {
-              bgcolor: renderButtonBgColor(index),
-            },
-            transition: "none",
-            pb: 0.2,
-          }}
-        >
-          <Box
-            sx={{ color: "#6997d5", width: 20, height: 20, mr: 0.4, ml: -1 }}
-          >
-            <VscMarkdown />
-          </Box>
-          {name}
-          <Box
-            component={Paper}
-            sx={{
-              ml: 1,
-              mr: -1,
-              backgroundColor: renderCloseButtonBgColor(index),
-              color: renderCloseButtonColor(index),
-              "&.MuiPaper-root:hover": {
-                bgcolor: renderCloseButtonHoverBgColor(index),
-                color: renderCloseButtonHoverColor(index),
-              },
-              width: 20,
-              height: 20,
-              transition: "none",
-            }}
-            elevation={0}
-            onClick={(e: any) => {
-              e.stopPropagation();
-              setVisiblePageIndexs(
-                visiblePageIndexs.filter((x) => x !== index)
-              );
-            }}
-          >
-            <VscChromeClose />
-          </Box>
-        </Button>
-      </Box>
-    );
-  }
-
-  return (
-    <Container
-      maxWidth={false}
-      disableGutters
+  const action = (label: string, icon: React.ReactNode, onClick: () => void) => (
+    <Box
+      role="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
       sx={{
-        display: "inline-block",
-        overflowX: "auto",
-        overflowY: "hidden",
-        whiteSpace: "nowrap",
-        backgroundColor: theme.palette.mode === "dark" ? "#252527" : "#f3f3f3",
-        "&::-webkit-scrollbar": {
-          height: "3px",
-          // backgroundColor: 'red',
-        },
-        "&::-webkit-scrollbar-thumb": {
-          backgroundColor:
-            theme.palette.mode === "dark" ? "#535353" : "#8c8c8c",
-        },
-        "&::-webkit-darkScrollbar-thumb": {
-          backgroundColor:
-            theme.palette.mode === "dark" ? "#ffffff" : "#8c8c8c",
-        },
-        // '&::-webkit-scrollbar:hover, & *::-webkit-scrollbar:hover': {
-        //   backgroundColor: '#ffffff',
-        // },
-        // '&::-webkit-scrollbar-thumb:hover, & *::-webkit-scrollbar-thumb:hover':
-        //   {
-        //     backgroundColor:
-        //       theme.palette.mode === 'dark' ? '#ffffff' : '#8c8c8c',
-        //   },
+        display: "flex",
+        p: "4px",
+        borderRadius: "4px",
+        cursor: "pointer",
+        fontSize: 16,
+        color: vs.muted,
+        "&:hover": { backgroundColor: vs.listHoverBg, color: vs.text },
       }}
     >
-      {pages.map(({ index, name, route }) =>
-        renderPageButton(index, name, route)
+      {icon}
+    </Box>
+  );
+
+  return (
+    <Box
+      onMouseDown={onFocus}
+      sx={{ display: "flex", height: 33, flexShrink: 0, backgroundColor: vs.sidebar }}
+    >
+      <Box
+        onDragOver={(e) => {
+          if (dragTab) e.preventDefault();
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          onDropTab(null);
+        }}
+        sx={{
+          display: "flex",
+          flex: 1,
+          minWidth: 0,
+          overflowX: "auto",
+          overflowY: "hidden",
+          whiteSpace: "nowrap",
+          "&::-webkit-scrollbar": { height: "3px" },
+          "&::-webkit-scrollbar-thumb": { backgroundColor: vs.scrollThumb },
+        }}
+      >
+        {pages.map((page) => {
+          const { index, name } = page;
+          const isActive = active === index;
+          const dragging = dragTab?.groupId === groupId && dragTab.index === index;
+          return (
+            <Box
+              key={index}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", name);
+                // defer so the browser snapshots the tab before the overlay appears
+                setTimeout(() => onDragTab({ groupId, index }), 0);
+              }}
+              onDragOver={(e) => {
+                if (!dragTab) return;
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onDropTab(index);
+              }}
+              onDragEnd={() => onDragTab(null)}
+              onClick={() => onActivate(index)}
+              onMouseDown={(e) => {
+                if (e.button === 1) e.preventDefault(); // stop autoscroll cursor
+              }}
+              onAuxClick={(e) => {
+                if (e.button === 1) onClose(index);
+              }}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 0.8,
+                pl: 1.5,
+                pr: 0.8,
+                flexShrink: 0,
+                cursor: "pointer",
+                userSelect: "none",
+                fontSize: 13,
+                borderRight: `1px solid ${vs.tabBorder}`,
+                borderTop: `1px solid ${isActive ? (focused ? vs.accent : vs.muted) : "transparent"}`,
+                backgroundColor: isActive ? vs.tabActive : vs.tabInactive,
+                color: isActive ? (focused ? vs.tabFg : vs.tabFgInactive) : vs.tabFgInactive,
+                opacity: dragging ? 0.5 : 1,
+                "& .tab-close": { opacity: isActive ? 1 : 0 },
+                "&:hover .tab-close": { opacity: 1 },
+              }}
+            >
+              <Box sx={{ display: "flex", fontSize: 16 }}>
+                <PageIcon page={page} />
+              </Box>
+              {name}
+              <Box
+                className="tab-close"
+                role="button"
+                aria-label={`Close ${name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClose(index);
+                }}
+                sx={{
+                  display: "flex",
+                  p: "3px",
+                  borderRadius: "4px",
+                  fontSize: 14,
+                  "&:hover": { backgroundColor: vs.listHoverBg },
+                }}
+              >
+                <VscChromeClose />
+              </Box>
+            </Box>
+          );
+        })}
+      </Box>
+      {!isMobile && (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.3, px: 1, flexShrink: 0 }}>
+          {groupCount < 2 &&
+            active !== -1 &&
+            action("Split Editor Right", <VscSplitHorizontal />, onSplit)}
+          {groupCount > 1 && action("Close Editor Group", <VscClose />, onCloseGroup)}
+        </Box>
       )}
-    </Container>
+    </Box>
   );
 }

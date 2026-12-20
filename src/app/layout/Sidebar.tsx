@@ -1,188 +1,123 @@
-import React from "react";
-import { Box, Link, Paper, Tooltip } from "@mui/material";
-import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import { Box, Divider, Link, Menu, MenuItem, ListItemText, Tooltip } from "@mui/material";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import { VscFiles, VscSettingsGear } from "react-icons/vsc";
-import { BiGitBranch } from "react-icons/bi";
-import Divider from "@mui/material/Divider";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import { ReactNode, useState } from "react";
+import { VscExtensions, VscFiles, VscSearch, VscSettingsGear, VscSourceControl } from "react-icons/vsc";
+import { SideView, useUI } from "../context/UIContext";
+import { buildCommands } from "../commands/commands";
 import { links } from "../pages/links";
 
-interface Props {
-  expanded: boolean;
-  setExpanded: React.Dispatch<React.SetStateAction<boolean>>;
-  darkMode: boolean;
-  handleThemeChange: () => void;
-}
+export default function Sidebar() {
+  const ui = useUI();
+  const { vs, sideView, sideOpen, modKey } = ui;
+  const [anchor, setAnchor] = useState<null | HTMLElement>(null);
 
-export default function Sidebar({
-  expanded,
-  setExpanded,
-  darkMode,
-  handleThemeChange,
-}: Props) {
+  const views: { id: SideView; title: string; icon: ReactNode }[] = [
+    { id: "explorer", title: `Explorer (${modKey}⇧E)`, icon: <VscFiles /> },
+    { id: "search", title: `Search (${modKey}⇧F)`, icon: <VscSearch /> },
+    { id: "git", title: `Source Control (${modKey}⇧G)`, icon: <VscSourceControl /> },
+    { id: "extensions", title: `Extensions (${modKey}⇧X)`, icon: <VscExtensions /> },
+  ];
+
+  const iconSx = (active: boolean) => ({
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    height: 48,
+    fontSize: 24,
+    cursor: "pointer",
+    color: active ? vs.activityFgActive : vs.activityFg,
+    borderLeft: `2px solid ${active ? vs.activityFgActive : "transparent"}`,
+    WebkitTapHighlightColor: "rgba(0,0,0,0)",
+    "&:hover": { color: vs.activityFgActive },
+  });
+
+  const toggleTheme = () => ui.setThemeId(vs.type === "dark" ? "light-plus" : "dark-plus");
+  const cmds = buildCommands(ui, modKey);
+  const menuItem = (label: string, run: () => void, keys?: string) => (
+    <MenuItem
+      key={label}
+      dense
+      onClick={() => {
+        setAnchor(null);
+        run();
+      }}
+    >
+      <ListItemText primary={label} />
+      {keys && <Box sx={{ ml: 3, fontSize: 12, opacity: 0.6 }}>{keys}</Box>}
+    </MenuItem>
+  );
+
   return (
     <Box
       sx={{
-        height: `calc(100vh - 20px)`,
-        backgroundColor: darkMode ? "#333333" : "#2c2c2c",
+        width: 48,
+        flexShrink: 0,
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        backgroundColor: vs.activityBar,
+        zIndex: 1300,
       }}
-      justifyContent="space-between"
-      display="flex"
-      flexDirection="column"
-      component={Paper}
-      square
-      elevation={0}
     >
-      <Box
-        sx={{ flexGrow: 0 }}
-        display="flex"
-        justifyContent="center"
-        flexDirection="column"
-      >
-        <Box
-          sx={{
-            borderLeft: expanded
-              ? "solid 0.12em white"
-              : darkMode
-              ? "solid 0.12em #333333"
-              : "solid 0.12em #2c2c2c",
-            cursor: "pointer",
-            WebkitTapHighlightColor: "rgba(0,0,0,0)",
-          }}
-          onClick={() => setExpanded(!expanded)}
-        >
-          <Box
-            sx={{
-              flexGrow: 0,
-              my: 1.5,
-              color: expanded ? "white" : "#858585",
-              fontSize: 24,
-              outline: "none",
-              "&:hover": {
-                color: "white",
-              },
-            }}
-            display="flex"
-            justifyContent="center"
-          >
-            <VscFiles />
-          </Box>
-        </Box>
-        <Tooltip title="Source of this project" arrow placement="right">
-          <Link
-            target="_blank"
-            href={"https://github.com/Shariff6-school/Portfolio-Website/tree/master"}
-            underline="none"
-            color="inherit"
-            sx={{ WebkitTapHighlightColor: "rgba(0,0,0,0)" }}
-          >
+      <Box>
+        {views.map((v) => (
+          <Tooltip key={v.id} title={v.title} arrow placement="right">
             <Box
-              sx={{
-                flexGrow: 0,
-                cursor: "pointer",
-                color: "#858585",
-                fontSize: 24,
-                "&:hover": {
-                  color: "white",
-                },
-              }}
-              display="flex"
-              justifyContent="center"
+              role="button"
+              aria-label={v.title}
+              sx={iconSx(sideOpen && sideView === v.id)}
+              onClick={() =>
+                sideOpen && sideView === v.id ? ui.setSideOpen(false) : ui.showSideView(v.id)
+              }
             >
-              <Box mt={0.7}>
-                <BiGitBranch />
-              </Box>
+              {v.icon}
             </Box>
-          </Link>
-        </Tooltip>
+          </Tooltip>
+        ))}
 
-        <Divider sx={{ m: 0.5 }} />
+        <Divider sx={{ m: 0.8, borderColor: "rgba(255,255,255,0.15)" }} />
 
         {links.map((link) => (
           <Tooltip title={link.title} arrow placement="right" key={link.index}>
-            <Link
-              target="_blank"
-              href={link.href}
-              underline="none"
-              color="inherit"
-              sx={{ WebkitTapHighlightColor: "rgba(0,0,0,0)" }}
-            >
-              <Box
-                sx={{
-                  flexGrow: 0,
-                  m: 0.5,
-                  color: "#858585",
-                  fontSize: 24,
-                  "&:hover": {
-                    color: "white",
-                  },
-                  cursor: "pointer",
-                }}
-                display="flex"
-                justifyContent="center"
-              >
-                <Box mt={0.7}>{link.icon}</Box>
-              </Box>
+            <Link target="_blank" href={link.href} underline="none" color="inherit">
+              <Box sx={{ ...iconSx(false), height: 40, fontSize: 22 }}>{link.icon}</Box>
             </Link>
           </Tooltip>
         ))}
       </Box>
 
-      <Box
-        sx={{ flexGrow: 0, pb: 0.5 }}
-        display="flex"
-        justifyContent="center"
-        flexDirection="column"
-      >
-        <Tooltip
-          title={darkMode ? "Turn on the light" : "Turn off the light"}
-          placement="right"
-          arrow
-        >
-          <Box
-            sx={{
-              flexGrow: 0,
-              fontSize: 24,
-              color: "#858585",
-              cursor: "pointer",
-              "&:hover": {
-                color: "white",
-              },
-              WebkitTapHighlightColor: "rgba(0,0,0,0)",
-            }}
-            display="flex"
-            justifyContent="center"
-            onClick={handleThemeChange}
-          >
-            {!darkMode ? (
-              <Box>
-                <DarkModeOutlinedIcon />
-              </Box>
-            ) : (
-              <Box>
-                <LightModeOutlinedIcon />
-              </Box>
-            )}
+      <Box sx={{ pb: 0.5 }}>
+        <Tooltip title={vs.type === "dark" ? "Turn on the light" : "Turn off the light"} placement="right" arrow>
+          <Box sx={{ ...iconSx(false), height: 40 }} onClick={toggleTheme}>
+            {vs.type === "dark" ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
           </Box>
         </Tooltip>
-        <Box
-          sx={{
-            flexGrow: 0,
-            fontSize: 24,
-            color: "#858585",
-            cursor: "pointer",
-            "&:hover": {
-              color: "white",
-            },
-            WebkitTapHighlightColor: "rgba(0,0,0,0)",
-          }}
-          display="flex"
-          justifyContent="center"
-        >
-          <Box mt={0.7}>
+        <Tooltip title="Manage" placement="right" arrow>
+          <Box
+            role="button"
+            aria-label="Manage"
+            sx={{ ...iconSx(Boolean(anchor)), height: 40 }}
+            onClick={(e) => setAnchor(e.currentTarget)}
+          >
             <VscSettingsGear />
           </Box>
-        </Box>
+        </Tooltip>
+        <Menu
+          anchorEl={anchor}
+          open={Boolean(anchor)}
+          onClose={() => setAnchor(null)}
+          anchorOrigin={{ vertical: "top", horizontal: "right" }}
+          transformOrigin={{ vertical: "bottom", horizontal: "left" }}
+        >
+          {menuItem("Command Palette...", () => ui.openPalette("commands"), `${modKey}⇧P`)}
+          {menuItem("Go to File...", () => ui.openPalette("files"), `${modKey}P`)}
+          {menuItem("Color Theme", () => ui.openPalette("themes"))}
+          {cmds
+            .filter((c) => ["terminal", "minimap", "mdmode", "problems"].includes(c.id))
+            .map((c) => menuItem(c.label, c.run, c.keys))}
+        </Menu>
       </Box>
     </Box>
   );

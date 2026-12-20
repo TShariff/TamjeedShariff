@@ -1,117 +1,95 @@
-import * as React from "react";
-import TreeView from "@mui/lab/TreeView";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import TreeItem from "@mui/lab/TreeItem";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
-import { useTheme } from "@mui/material/styles";
-import { VscMarkdown } from "react-icons/vsc";
+import { Box } from "@mui/material";
+import { useState } from "react";
+import { VscChevronDown, VscChevronRight } from "react-icons/vsc";
+import PageIcon from "../components/PageIcon";
+import { useLocation } from "react-router-dom";
+import { useUI } from "../context/UIContext";
+import { pages } from "../pages/pages";
 
-interface Page {
-  index: number;
-  name: string;
-  route: string;
-}
-
-interface Props {
-  pages: {
-    index: number;
-    name: string;
-    route: string;
-  }[];
-  selectedIndex: number;
-  setSelectedIndex: React.Dispatch<React.SetStateAction<number>>;
-  currentComponent: string;
-  setCurrentComponent: React.Dispatch<React.SetStateAction<string>>;
-  visiblePageIndexs: number[];
-  setVisiblePageIndexs: React.Dispatch<React.SetStateAction<number[]>>;
-}
-
-export default function AppTree({
-  pages,
-  selectedIndex,
-  setSelectedIndex,
-  currentComponent,
-  setCurrentComponent,
-  visiblePageIndexs,
-  setVisiblePageIndexs,
-}: Props) {
-  const navigate = useNavigate();
-  const theme = useTheme();
-  // const [selectedIndex, setSelectedIndex] = useState(-1);
-  let { pathname } = useLocation();
-
-  const page: Page = pages.find((x) => x.route === pathname)!;
-
-  useEffect(() => {
-    if (page) {
-      setSelectedIndex(page.index);
-    }
-  }, [page, setSelectedIndex]);
-
-  function renderTreeItemBgColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex === index ? "rgba(144,202,249,0.16)" : "#252527";
-    } else {
-      return selectedIndex === index ? "#295fbf" : "#f3f3f3";
-    }
-  }
-
-  function renderTreeItemColor(index: number) {
-    if (theme.palette.mode === "dark") {
-      return selectedIndex === index && currentComponent === "tree"
-        ? "white"
-        : "#bdc3cf";
-    } else {
-      return selectedIndex === index ? "#e2ffff" : "#69665f";
-    }
-  }
-
+export function SectionHeader({
+  label,
+  open,
+  onToggle,
+}: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const { vs } = useUI();
   return (
-    <TreeView
-      aria-label="file system navigator"
-      defaultCollapseIcon={<ExpandMoreIcon />}
-      defaultExpandIcon={<ChevronRightIcon />}
-      sx={{ minWidth: 220 }}
-      defaultExpanded={["-1"]}
-
-      // sx={{ height: 240, flexGrow: 1, maxWidth: 400, overflowY: 'auto' }}
+    <Box
+      onClick={onToggle}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        height: 22,
+        px: 0.5,
+        cursor: "pointer",
+        fontSize: 11,
+        fontWeight: 700,
+        color: vs.text,
+        textTransform: "uppercase",
+        userSelect: "none",
+        "&:hover": { backgroundColor: vs.listHoverBg },
+      }}
     >
-      <TreeItem
-        nodeId="-1"
-        label="Home"
-        color="#bdc3cf"
-        onClick={() => {
-          navigate("/");
-          setSelectedIndex(-1);
-        }}
-      >
-        {pages.map(({ index, name, route }) => (
-          <TreeItem
-            key={index}
-            nodeId={index.toString()}
-            label={name}
-            sx={{
-              color: renderTreeItemColor(index),
-              backgroundColor: renderTreeItemBgColor(index),
-              "&& .Mui-selected": {
-                backgroundColor: renderTreeItemBgColor(index),
-              },
-            }}
-            icon={<VscMarkdown color="#6997d5" />}
-            onClick={() => {
-              if (!visiblePageIndexs.includes(index)) {
-                const newIndexs = [...visiblePageIndexs, index];
-                setVisiblePageIndexs(newIndexs);
-              }
-              navigate(route);
-              setSelectedIndex(index);
-              setCurrentComponent("tree");
-            }}
-          />
-        ))}
-      </TreeItem>
-    </TreeView>
+      {open ? <VscChevronDown /> : <VscChevronRight />}
+      <Box sx={{ ml: 0.3 }}>{label}</Box>
+    </Box>
+  );
+}
+
+export default function AppTree() {
+  const ui = useUI();
+  const { vs } = ui;
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(true);
+  const row = (
+    key: string,
+    label: string,
+    active: boolean,
+    icon: React.ReactNode,
+    onClick: () => void,
+    indent = 2
+  ) => (
+    <Box
+      key={key}
+      onClick={onClick}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 0.8,
+        height: 22,
+        pl: indent,
+        fontSize: 13,
+        cursor: "pointer",
+        userSelect: "none",
+        color: active ? vs.listActiveFg : vs.text,
+        backgroundColor: active ? vs.listActiveBg : "transparent",
+        "&:hover": { backgroundColor: active ? vs.listActiveBg : vs.listHoverBg },
+      }}
+    >
+      {icon}
+      {label}
+    </Box>
+  );
+  return (
+    <Box>
+      <SectionHeader label="TamjeedShariff" open={open} onToggle={() => setOpen(!open)} />
+      {open && (
+        <>
+          {row("home", "Welcome", pathname === "/", <Box sx={{ width: 14 }} />, ui.goHome)}
+          {pages.map((p) =>
+            row(
+              p.name,
+              p.name,
+              pathname === p.route,
+              <PageIcon page={p} />,
+              () => ui.openPage(p.index)
+            )
+          )}
+        </>
+      )}
+    </Box>
   );
 }

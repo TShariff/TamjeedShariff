@@ -13,18 +13,49 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
-import { useLocation } from "react-router-dom";
 import rehypeRaw from "rehype-raw";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 
+import { slugify } from "../content/pageContent";
+import { useUI } from "../context/UIContext";
+import { pages } from "../pages/pages";
+
 interface Props {
-  path: string;
+  content: string;
+}
+
+function textOf(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  const el = node as any;
+  return textOf(el?.props?.children);
 }
 
 function MarkdownLink(props: any) {
+  const ui = useUI();
+  const href: string = props.href || "";
+  if (href.startsWith("#/")) {
+    // in-site link: open as a new editor tab instead of a browser tab
+    const page = pages.find((p) => p.route === href.slice(1));
+    if (page)
+      return (
+        <Link
+          href={href}
+          underline="hover"
+          onClick={(e: React.MouseEvent) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            ui.openPage(page.index);
+          }}
+        >
+          {props.children}
+        </Link>
+      );
+  }
   return (
     <Link href={props.href} target="_blank" underline="hover">
       {props.children}
@@ -60,6 +91,7 @@ function MarkdownH1(props: { children: ReactNode }) {
     <>
       <Typography
         variant="h1"
+        id={slugify(textOf(props.children))}
         sx={{
           fontSize: "2em",
           display: "block",
@@ -81,6 +113,7 @@ function MarkdownH2(props: { children: ReactNode }) {
     <>
       <Typography
         variant="h2"
+        id={slugify(textOf(props.children))}
         sx={{
           fontSize: "1.5em",
           display: "block",
@@ -135,29 +168,33 @@ function MarkdownH2(props: { children: ReactNode }) {
 //   return <>{result}</>;
 // }
 
-export default function MDContainer({ path }: Props) {
-  const [content, setContent] = useState("");
-  const { pathname } = useLocation();
-  useEffect(() => {
-    fetch(path)
-      .then((res) => res.text())
-      .then((text) => setContent(text));
-  }, [path]);
-
-  useEffect(() => {
-    let title = pathname.substring(1, pathname.length);
-    title = title[0].toUpperCase() + title.substring(1);
-    document.title = `${process.env.REACT_APP_NAME!} | ${title}`;
-  }, [pathname]);
-
+function MarkdownH3(props: { children: ReactNode }) {
   return (
-    <Container>
+    <Typography
+      variant="h3"
+      id={slugify(textOf(props.children))}
+      sx={{
+        fontSize: "1.17em",
+        display: "block",
+        marginBlockStart: "1em",
+        marginBlockEnd: "0.3em",
+        fontWeight: "bold",
+        lineHeight: 1.25,
+      }}
+    >
+      {props.children}
+    </Typography>
+  );
+}
+
+export default function MDContainer({ content }: Props) {
+  return (
+    <Container sx={{ pb: 6 }}>
       <ReactMarkdown
         children={content}
         components={{
           code: MarkdownCode,
           a: MarkdownLink,
-          // p: MarkdownParagraph,
           table: MarkdownTable,
           thead: TableHead,
           tbody: TableBody,
@@ -167,7 +204,7 @@ export default function MDContainer({ path }: Props) {
           tfoot: TableFooter,
           h1: MarkdownH1,
           h2: MarkdownH2,
-          // br: MarkdownBr,
+          h3: MarkdownH3,
         }}
         remarkPlugins={[remarkGfm, remarkBreaks]}
         rehypePlugins={[rehypeRaw]}
