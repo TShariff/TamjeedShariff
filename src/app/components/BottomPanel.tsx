@@ -345,9 +345,24 @@ export default function BottomPanel() {
   function startDrag(e: React.MouseEvent) {
     e.preventDefault();
     const startY = e.clientY;
-    const startH = panelHeight;
-    const move = (ev: MouseEvent) =>
-      setPanelHeight(Math.min(window.innerHeight * 0.8, Math.max(120, startH + (startY - ev.clientY))));
+    const startH = panelOpen ? panelHeight : 0;
+    let opened = panelOpen;
+    const move = (ev: MouseEvent) => {
+      const h = startH + (startY - ev.clientY);
+      if (h < 70) {
+        // dragged (nearly) all the way down: collapse like VS Code
+        if (opened) {
+          ui.closePanel();
+          opened = false;
+        }
+        return;
+      }
+      if (!opened) {
+        ui.openPanel(panelTab);
+        opened = true;
+      }
+      setPanelHeight(Math.min(window.innerHeight * 0.8, Math.max(120, h)));
+    };
     const up = () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", up);
@@ -384,6 +399,14 @@ export default function BottomPanel() {
   );
 
   return (
+    <>
+    {!panelOpen && (
+      <Box
+        onMouseDown={startDrag}
+        title="Drag up to open the terminal"
+        sx={{ height: 5, flexShrink: 0, cursor: "ns-resize", marginTop: "-5px", zIndex: 5, position: "relative", "&:hover": { backgroundColor: vs.accent, opacity: 0.6 } }}
+      />
+    )}
     <Box
       sx={{
         display: panelOpen ? "flex" : "none",
@@ -418,6 +441,7 @@ export default function BottomPanel() {
         {panelTab === "problems" && <ProblemsView />}
       </Box>
     </Box>
+    </>
   );
 }
 
